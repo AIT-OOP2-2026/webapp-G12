@@ -25,7 +25,7 @@
         <label>講義名: 
             <select name="lecture_id" required>
                 {% for lecture in lectures %}
-                    <option value="{{ lecture.id }}" {% if review.lecture_id == lecture.id %}selected{% endif %}>{{ lecture.name }}</option>
+                    <option value="{{ lecture.id }}" {% if review.lecture_id == lecture.id %}selected{% endif %}>{{ lecture.title }}</option>
                 {% endfor %}
             </select>
         </label><br>

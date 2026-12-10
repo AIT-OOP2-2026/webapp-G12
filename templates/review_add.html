@@ -24,7 +24,7 @@
         <label>講義名: 
             <select name="lecture_id" required>
                 {% for lecture in lectures %}
-                    <option value="{{ lecture.id }}">{{ lecture.name }}</option>
+                    <option value="{{ lecture.id }}">{{ lecture.title }}</option>
                 {% endfor %}
             </select>
         </label><br>
@@ -43,7 +43,7 @@
             </select>
         </label><br>
         <label>コメント: 
-            <textarea name="comment">{{ review.comment }}</textarea>
+            <textarea name="comment"></textarea>
         </label><br>
         <button type="submit">保存</button>
     </form>

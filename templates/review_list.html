@@ -30,7 +30,7 @@
             <tr>
                 <td><a href="{{ url_for('review.edit', review_id=review.id) }}">編集</a></td>
                 <td>{{ review.student.name }}</td>
-                <td>{{ review.lecture.name }}</td>
+                <td>{{ review.lecture.title }}</td>
                 <td>{{ "★" * review.rating }}{{ "☆" * (5 - review.rating) }}</td>
                 <td>{{ "★" * review.difficulty }}{{ "☆" * (5 - review.difficulty) }}</td>
                 <td>{{ review.comment }}</td>
