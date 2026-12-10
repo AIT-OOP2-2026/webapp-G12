@@ -1,17 +1,11 @@
 from .db import db
 from .student import Student
-from .user import User
-from .product import Product
 from .review import Review
-from .order import Order
 from .lecture import Lecture
 
 MODELS = [
     Student,
-    User,
-    Product,
     Review,
-    Order,
     Lecture,
 ]
 
