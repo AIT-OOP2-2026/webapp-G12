@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }} - 楽たんログ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>{{ title }}</h1>
+
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <form action="{{ url_for('student.add_student') }}" method="POST">
+        <div>
+            <label for="id">学籍番号 (ID):</label><br>
+            <input type="number" id="id" name="id" required placeholder="例: 99999">
+        </div>
+        <br>
+        <div>
+            <label for="name">ニックネーム / 氏名:</label><br>
+            <input type="text" id="name" name="name" required placeholder="例: テスト太郎">
+        </div>
+        <br>
+        <div>
+            <label for="grade">学年:</label><br>
+            <select id="grade" name="grade" required>
+                <option value="1">1年</option>
+                <option value="2" selected>2年</option>
+                <option value="3">3年</option>
+                <option value="4">4年</option>
+            </select>
+        </div>
+        <br>
+        <button type="submit">登録する</button>
+    </form>
+
+    <p><a href="{{ url_for('student.list_students') }}">学生一覧へ戻る</a></p>
+</body>
+</html>
