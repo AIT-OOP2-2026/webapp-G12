@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>講義追加</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>新しい講義を追加</h1>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li><a href="{{ url_for('lecture.list') }}">講義一覧</a></li>
+        <li>新規講義</li>
+    </ul>
+
+    <form action="{{ url_for('lecture.add') }}" method="post">
+        <label>講義名: <input type="text" name="title" required></label><br>
+        <label>担当教員: <input type="text" name="teacher" required></label><br>
+        <label>単位数: <input type="number" step="1" min="1" name="credits" required></label><br>
+        <button type="submit">追加</button>
+    </form>
+</body>
+</html>

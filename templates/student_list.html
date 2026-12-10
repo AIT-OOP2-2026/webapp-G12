@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }} - 楽たんログ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>
+        <a href="{{ url_for('index') }}">トップへ戻る</a> |
+        <a href="{{ url_for('student.add_student') }}">新規学生登録</a>
+    </p>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>学籍番号 (ID)</th>
+                <th>ニックネーム / 氏名</th>
+                <th>学年</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.id }}</td>
+                <td>{{ student.name }}</td>
+                <td>{{ student.grade }}年</td>
+                <td>
+                    <a href="{{ url_for('student.edit_student', student_id=student.id) }}">編集</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">登録されている学生がいません。</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
