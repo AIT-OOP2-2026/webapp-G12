@@ -18,7 +18,7 @@ def add():
     if request.method == 'POST':
         title = request.form['title']
         teacher = request.form['teacher']
-        credits = request.form['credits']
+        credits = int(request.form['credits'])
         Lecture.create(title=title, teacher=teacher, credits=credits)
         return redirect(url_for('lecture.list'))
 
@@ -34,7 +34,7 @@ def edit(lecture_id):
     if request.method == 'POST':
         lecture.title = request.form['title']
         lecture.teacher = request.form['teacher']
-        lecture.credits = request.form['credits']
+        lecture.credits = int(request.form['credits'])
         lecture.save()
         return redirect(url_for('lecture.list'))
 
