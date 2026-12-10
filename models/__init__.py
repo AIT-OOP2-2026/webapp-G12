@@ -2,6 +2,7 @@ from .db import db
 from .student import Student
 from .user import User
 from .product import Product
+from .review import Review
 from .order import Order
 from .lecture import Lecture
 
@@ -9,10 +10,10 @@ MODELS = [
     Student,
     User,
     Product,
+    Review,
     Order,
     Lecture,
 ]
-
 
 def initialize_database():
     db.connect(reuse_if_open=True)

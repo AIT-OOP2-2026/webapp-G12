@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>レビュー編集</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>レビューを編集</h1>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li><a href="{{ url_for('review.list') }}">レビュー一覧</a></li>
+        <li>レビューの編集</li>
+    </ul>
+
+
+    <form action="{{ url_for('review.edit', review_id=review.id) }}" method="post">
+        <label>学生名: 
+            <select name="student_id" required>
+                {% for student in students %}
+                    <option value="{{ student.id }}" {% if review.student_id == student.id %}selected{% endif %}>{{ student.name }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>講義名: 
+            <select name="lecture_id" required>
+                {% for lecture in lectures %}
+                    <option value="{{ lecture.id }}" {% if review.lecture_id == lecture.id %}selected{% endif %}>{{ lecture.title }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>評価: 
+            <select name="rating" required>
+                {% for i in range(1, 6) %}
+                    <option value="{{ i }}" {% if review.rating == i %}selected{% endif %}>{{ "★" * i }}{{ "☆" * (5 - i) }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>難易度: 
+            <select name="difficulty" required>
+                {% for i in range(1, 6) %}
+                    <option value="{{ i }}" {% if review.difficulty == i %}selected{% endif %}>{{ "★" * i }}{{ "☆" * (5 - i) }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>コメント: 
+            <textarea name="comment">{{ review.comment }}</textarea>
+        </label><br>
+        <button type="submit">保存</button>
+    </form>
+</body>
+</html>

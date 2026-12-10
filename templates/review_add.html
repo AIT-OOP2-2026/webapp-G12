@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>レビュー追加</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+</head>
+<body>
+    <h1>新しいレビューを追加</h1>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li><a href="{{ url_for('review.list') }}">レビュー一覧</a></li>
+        <li>新規レビュー</li>
+    </ul>
+    
+    <form action="{{ url_for('review.add') }}" method="post">
+        <label>学生名: 
+            <select name="student_id" required>
+                {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.name }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>講義名: 
+            <select name="lecture_id" required>
+                {% for lecture in lectures %}
+                    <option value="{{ lecture.id }}">{{ lecture.title }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>評価: 
+            <select name="rating" required>
+                {% for i in range(1, 6) %}
+                    <option value="{{ i }}">{{ "★" * i }}{{ "☆" * (5 - i) }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>難易度: 
+            <select name="difficulty" required>
+                {% for i in range(1, 6) %}
+                    <option value="{{ i }}">{{ "★" * i }}{{ "☆" * (5 - i) }}</option>
+                {% endfor %}
+            </select>
+        </label><br>
+        <label>コメント: 
+            <textarea name="comment"></textarea>
+        </label><br>
+        <button type="submit">保存</button>
+    </form>
+</body>
+</html>
