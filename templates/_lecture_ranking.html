@@ -1,0 +1,56 @@
+<section id="lecture-ranking">
+    <h2>講義別 平均評価・難易度ランキング</h2>
+    {% if lecture_ranking %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>順位</th>
+                <th>講義名</th>
+                <th>教員</th>
+                <th>平均評価</th>
+                <th>難易度（平均、5が難しい）</th>
+                <th>レビュー数</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in lecture_ranking %}
+            <tr>
+                <td>{{ r.rank }}</td>
+                <td>{{ r.title }}</td>
+                <td>{{ r.teacher }}</td>
+                <td>{{ r.avg_rating }}</td>
+                <td>{{ r.avg_difficulty }}</td>
+                <td>{{ r.review_count }}件</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="max-width: 720px;">
+        <canvas id="lectureRankingChart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    (function () {
+        const data = {{ lecture_ranking | tojson }};
+        new Chart(document.getElementById('lectureRankingChart'), {
+            type: 'bar',
+            data: {
+                labels: data.map(function (d) { return d.title; }),
+                datasets: [
+                    { label: '平均評価', data: data.map(function (d) { return d.avg_rating; }) },
+                    { label: '難易度（5が難しい）', data: data.map(function (d) { return d.avg_difficulty; }) }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                scales: { x: { min: 0, max: 5 } }
+            }
+        });
+    })();
+    </script>
+    {% else %}
+    <p>まだレビューがありません。</p>
+    {% endif %}
+</section>
