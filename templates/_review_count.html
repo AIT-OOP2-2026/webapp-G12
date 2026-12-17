@@ -1,0 +1,51 @@
+<section id="review-count">
+    <h2>講義別 レビュー投稿数ランキング（注目度）</h2>
+    {% if review_count_ranking %}
+    <div style="max-width: 720px;">
+        <canvas id="reviewCountChart"></canvas>
+    </div>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>順位</th>
+                <th>講義名</th>
+                <th>教員</th>
+                <th>レビュー数</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in review_count_ranking %}
+            <tr>
+                <td>{{ r.rank }}</td>
+                <td>{{ r.title }}</td>
+                <td>{{ r.teacher }}</td>
+                <td>{{ r.review_count }}件</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    (function () {
+        const data = {{ review_count_ranking | tojson }};
+        new Chart(document.getElementById('reviewCountChart'), {
+            type: 'bar',
+            data: {
+                labels: data.map(function (d) { return d.title; }),
+                datasets: [
+                    { label: 'レビュー数', data: data.map(function (d) { return d.review_count; }) }
+                ]
+            },
+            options: {
+                // 件数は整数なので目盛りも整数だけにする
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    })();
+    </script>
+    {% else %}
+    <p>まだレビューがありません。</p>
+    {% endif %}
+</section>
