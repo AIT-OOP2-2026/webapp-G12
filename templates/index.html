@@ -13,6 +13,8 @@
       <li><a href="{{ url_for('lecture.list') }}">講義</a></li>
     </ul>
 
+    {% include '_review_count.html' %}
     {% include '_lecture_ranking.html' %}
+
 </body>
 </html>
