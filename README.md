@@ -15,7 +15,8 @@
 
 ### ① 学生テーブル（Student）
 レビューを投稿する学生の情報を管理する。
-* `id` (Integer / 主キー): 学生を一意に識別するID(学籍番号)
+* `id` (主キー): 学生を一意に識別するID
+* `number` (String): 学籍番号
 * `name` (String): ニックネームまたは氏名
 * `grade` (Integer): 学年（1〜4）
 
@@ -28,7 +29,7 @@
 
 ### ③ レビューテーブル（Review）
 「どの学生が」「どの講義を」「どう評価したか」を紐づけて管理する。
-* `id` (Integer / 主キー): レビューを一意に識別するID
+* `id` (主キー): レビューを一意に識別するID
 * `student_id` (ForeignKey / 整数): 投稿した学生のID（Studentテーブルを参照）
 * `lecture_id` (ForeignKey / 整数): 評価対象の講義ID（Lectureテーブルを参照）
 * `rating` (Integer): 総合評価（1〜5の5段階）

@@ -1,12 +1,13 @@
-from peewee import Model, IntegerField, CharField
+from peewee import Model, IntegerField, CharField, AutoField
 from .db import db
 
 
 class Student(Model):
-    id = IntegerField(primary_key=True)
+    id = AutoField()
+    number = CharField(unique=True)
     name = CharField()
     grade = IntegerField()
 
     class Meta:
         database = db
-        table_name = 'students'
+        table_name = "students"
