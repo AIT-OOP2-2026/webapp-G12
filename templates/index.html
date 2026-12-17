@@ -12,5 +12,7 @@
       <li><a href="{{ url_for('review.list') }}">レビュー一覧</a></li>
       <li><a href="{{ url_for('lecture.list') }}">講義</a></li>
     </ul>
+
+    {% include '_lecture_ranking.html' %}
 </body>
 </html>
