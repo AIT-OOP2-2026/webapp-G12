@@ -4,39 +4,94 @@
     <meta charset="UTF-8">
     <title>{{ title }} - 楽たんログ</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+    <style>
+        .filter-bar {
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-btn {
+            padding: 4px 12px;
+            border: 1px solid #ccc;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .filter-btn.active {
+            background: #4a90e2;
+            color: #fff;
+            border-color: #4a90e2;
+        }
+    </style>
 </head>
 <body>
     <h1>{{ title }}</h1>
-    <p>
-        <a href="{{ url_for('index') }}">トップへ戻る</a> |
-        <a href="{{ url_for('student.add_student') }}">新規学生登録</a>
-    </p>
+    <ul class="breadcrumb">
+        <li><a href="{{ url_for('index') }}">HOME</a></li>
+        <li>学生一覧</li>
+    </ul>
 
-    <table border="1" cellpadding="8" cellspacing="0">
+    <p><a href="{{ url_for('student.add_student') }}">新規学生登録</a></p>
+
+    <!-- 学年フィルター -->
+    <div class="filter-bar">
+        <span>学年で絞り込み：</span>
+        <button type="button" class="filter-btn active" data-grade="all">すべて</button>
+        <button type="button" class="filter-btn" data-grade="1">1年</button>
+        <button type="button" class="filter-btn" data-grade="2">2年</button>
+        <button type="button" class="filter-btn" data-grade="3">3年</button>
+        <button type="button" class="filter-btn" data-grade="4">4年</button>
+    </div>
+
+    <table>
         <thead>
             <tr>
+                <th></th>
                 <th>学籍番号</th>
                 <th>ニックネーム / 氏名</th>
                 <th>学年</th>
-                <th>操作</th>
+                <th>レビュー投稿数</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody id="studentTableBody">
             {% for student in students %}
-            <tr>
+            <tr class="student-row" data-grade="{{ student.grade }}">
+                <td><a href="{{ url_for('student.edit_student', id=student.id) }}">編集</a></td>
                 <td>{{ student.number }}</td>
                 <td>{{ student.name }}</td>
                 <td>{{ student.grade }}年</td>
-                <td>
-                    <a href="{{ url_for('student.edit_student', id=student.id) }}">編集</a>
-                </td>
+                <td>{{ student.reviews | length }}件</td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="4">登録されている学生がいません。</td>
+                <td colspan="5">登録されている学生がいません。</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
+    <script>
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const rows = document.querySelectorAll('.student-row');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const selectedGrade = btn.dataset.grade;
+
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                rows.forEach(row => {
+                    if (selectedGrade === 'all' || row.dataset.grade === selectedGrade) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>
