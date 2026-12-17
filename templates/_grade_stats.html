@@ -1,0 +1,347 @@
+<style>
+    .gs-section {
+        margin-top: 28px;
+    }
+    .gs-summary-box {
+        margin: 12px 0;
+        padding: 12px 16px;
+        background-color: #f5f8ff;
+        border-left: 4px solid #4a90e2;
+        border-radius: 4px;
+    }
+    .gs-summary-box p {
+        margin: 4px 0;
+    }
+    .gs-chart-hint {
+        font-size: 0.85em;
+        color: #666;
+        margin: 8px 0 0;
+    }
+    .gs-chart-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin-top: 16px;
+    }
+    .gs-chart-box {
+        width: 450px;
+        max-width: 100%;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+    }
+    .gs-chart-box canvas {
+        cursor: pointer;
+    }
+    .gs-chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .gs-chart-header h3 {
+        margin: 0;
+        white-space: nowrap;
+    }
+    .gs-toggle-buttons {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+    .gs-toggle-buttons button {
+        padding: 4px 10px;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        background: #fff;
+        border-radius: 4px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .gs-toggle-buttons button.active {
+        background: #4a90e2;
+        color: #fff;
+        border-color: #4a90e2;
+    }
+    .gs-drilldown-section {
+        margin-top: 20px;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+        display: none;
+    }
+    .gs-drilldown-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .gs-drilldown-header h3 {
+        margin: 0;
+    }
+    .gs-close-btn {
+        padding: 4px 10px;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        background: #f9f9f9;
+        border-radius: 4px;
+        font-size: 0.85em;
+    }
+    .gs-review-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .gs-review-table th, .gs-review-table td {
+        border: 1px solid #ddd;
+        padding: 8px 10px;
+        text-align: left;
+        font-size: 0.9em;
+    }
+    .gs-review-table th {
+        background-color: #f0f0f0;
+        white-space: nowrap;
+    }
+</style>
+
+<section class="gs-section">
+    <h2>学年別 レビュー投稿数・評価傾向</h2>
+
+    <div id="gsSummaryComments" class="gs-summary-box">
+        <p>データを読み込み中...</p>
+    </div>
+    <p class="gs-chart-hint">※ グラフの各学年をクリックすると、下にその学年のレビュー一覧が表示されます。</p>
+
+    <div class="gs-chart-container">
+        <div class="gs-chart-box">
+            <div class="gs-chart-header">
+                <h3>学年別レビュー投稿数</h3>
+                <div class="gs-toggle-buttons">
+                    <button id="gsBtnCountBar" class="active" type="button">棒グラフ</button>
+                    <button id="gsBtnCountPie" type="button">円グラフ</button>
+                </div>
+            </div>
+            <canvas id="gsGradeCountChart"></canvas>
+        </div>
+
+        <div class="gs-chart-box">
+            <div class="gs-chart-header">
+                <h3>学年別 平均評価・取りやすさ</h3>
+                <div class="gs-toggle-buttons">
+                    <button id="gsBtnRatingBar" class="active" type="button">棒グラフ</button>
+                    <button id="gsBtnRatingRadar" type="button">レーダー</button>
+                </div>
+            </div>
+            <canvas id="gsGradeRatingChart"></canvas>
+        </div>
+    </div>
+
+    <div id="gsDrilldownSection" class="gs-drilldown-section">
+        <div class="gs-drilldown-header">
+            <h3 id="gsDrilldownTitle">レビュー一覧</h3>
+            <button id="gsBtnCloseDrilldown" class="gs-close-btn" type="button">閉じる</button>
+        </div>
+        <div id="gsDrilldownContent"></div>
+    </div>
+</section>
+
+<script>
+(() => {
+    let countChartInstance = null;
+    let ratingChartInstance = null;
+    let cachedData = null;
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function handleChartClick(elements) {
+        if (!elements || elements.length === 0) return;
+        const grade = elements[0].index + 1;
+        loadGradeReviews(grade);
+    }
+
+    function loadGradeReviews(grade) {
+        const section = document.getElementById('gsDrilldownSection');
+        const title = document.getElementById('gsDrilldownTitle');
+        const content = document.getElementById('gsDrilldownContent');
+
+        section.style.display = 'block';
+        title.textContent = `${grade}年生のレビュー一覧`;
+        content.innerHTML = '<p>読み込み中...</p>';
+
+        fetch(`/api/grade-stats/${grade}/reviews`)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.reviews || data.reviews.length === 0) {
+                    content.innerHTML = `<p>${grade}年生のレビューはまだ登録されていません。</p>`;
+                    return;
+                }
+
+                const rowsHtml = data.reviews.map(r => `
+                    <tr>
+                        <td>${escapeHtml(r.lecture_title)}</td>
+                        <td>${escapeHtml(r.student_name)}</td>
+                        <td>${r.rating} / 5</td>
+                        <td>${r.difficulty} / 5</td>
+                        <td>${escapeHtml(r.comment)}</td>
+                        <td>${escapeHtml(r.review_date)}</td>
+                    </tr>
+                `).join('');
+
+                content.innerHTML = `
+                    <table class="gs-review-table">
+                        <thead>
+                            <tr>
+                                <th>講義名</th>
+                                <th>投稿者</th>
+                                <th>総合評価</th>
+                                <th>取りやすさ</th>
+                                <th>コメント</th>
+                                <th>投稿日時</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                `;
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            })
+            .catch(err => {
+                console.error('レビュー一覧の取得に失敗しました:', err);
+                content.innerHTML = '<p style="color: red;">レビュー一覧の取得に失敗しました。</p>';
+            });
+    }
+
+    function renderCountChart(type) {
+        if (!cachedData) return;
+        if (countChartInstance) countChartInstance.destroy();
+
+        const colors = [
+            'rgba(54, 162, 235, 0.8)',
+            'rgba(255, 159, 64, 0.8)',
+            'rgba(75, 192, 192, 0.8)',
+            'rgba(153, 102, 255, 0.8)'
+        ];
+
+        const isPie = type === 'pie';
+        countChartInstance = new Chart(document.getElementById('gsGradeCountChart'), {
+            type: type,
+            plugins: typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [],
+            data: {
+                labels: cachedData.labels,
+                datasets: [{
+                    label: 'レビュー投稿数',
+                    data: cachedData.counts,
+                    backgroundColor: isPie ? colors : 'rgba(54, 162, 235, 0.75)',
+                }]
+            },
+            options: {
+                responsive: true,
+                onClick: (event, elements) => handleChartClick(elements),
+                scales: isPie ? {} : {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                },
+                plugins: {
+                    datalabels: {
+                        color: isPie ? '#fff' : '#333',
+                        font: { weight: 'bold', size: 14 },
+                        anchor: isPie ? 'center' : 'end',
+                        align: isPie ? 'center' : 'top',
+                        formatter: (value, ctx) => {
+                            if (value === 0) return '';
+                            if (isPie) {
+                                const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                const percent = Math.round((value / total) * 100);
+                                return `${value}件\n(${percent}%)`;
+                            }
+                            return `${value}件`;
+                        }
+                    }
+                }
+            }
+        });
+
+        document.getElementById('gsBtnCountBar').classList.toggle('active', !isPie);
+        document.getElementById('gsBtnCountPie').classList.toggle('active', isPie);
+    }
+
+    function renderRatingChart(type) {
+        if (!cachedData) return;
+        if (ratingChartInstance) ratingChartInstance.destroy();
+
+        const isRadar = type === 'radar';
+        ratingChartInstance = new Chart(document.getElementById('gsGradeRatingChart'), {
+            type: type,
+            plugins: typeof ChartDataLabels !== 'undefined' ? [ChartDataLabels] : [],
+            data: {
+                labels: cachedData.labels,
+                datasets: [
+                    {
+                        label: '総合評価（平均）',
+                        data: cachedData.avg_ratings,
+                        backgroundColor: isRadar ? 'rgba(255, 159, 64, 0.25)' : 'rgba(255, 159, 64, 0.75)',
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 2,
+                    },
+                    {
+                        label: '単位の取りやすさ（平均）',
+                        data: cachedData.avg_difficulties,
+                        backgroundColor: isRadar ? 'rgba(75, 192, 192, 0.25)' : 'rgba(75, 192, 192, 0.75)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 2,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                onClick: (event, elements) => handleChartClick(elements),
+                scales: isRadar
+                    ? { r: { beginAtZero: true, max: 5, ticks: { stepSize: 1 } } }
+                    : { y: { beginAtZero: true, max: 5 } },
+                plugins: {
+                    datalabels: {
+                        color: '#333',
+                        font: { weight: 'bold', size: 11 },
+                        anchor: isRadar ? 'center' : 'end',
+                        align: 'top',
+                        formatter: (value) => value > 0 ? value.toFixed(1) : ''
+                    }
+                }
+            }
+        });
+
+        document.getElementById('gsBtnRatingBar').classList.toggle('active', !isRadar);
+        document.getElementById('gsBtnRatingRadar').classList.toggle('active', isRadar);
+    }
+
+    document.getElementById('gsBtnCountBar').addEventListener('click', () => renderCountChart('bar'));
+    document.getElementById('gsBtnCountPie').addEventListener('click', () => renderCountChart('pie'));
+    document.getElementById('gsBtnRatingBar').addEventListener('click', () => renderRatingChart('bar'));
+    document.getElementById('gsBtnRatingRadar').addEventListener('click', () => renderRatingChart('radar'));
+    document.getElementById('gsBtnCloseDrilldown').addEventListener('click', () => {
+        document.getElementById('gsDrilldownSection').style.display = 'none';
+    });
+
+    fetch('/api/grade-stats')
+        .then(response => response.json())
+        .then(data => {
+            cachedData = data;
+            document.getElementById('gsSummaryComments').innerHTML =
+                data.comments.map(c => `<p>${c}</p>`).join('');
+            renderCountChart('bar');
+            renderRatingChart('bar');
+        })
+        .catch(err => {
+            console.error('学年別統計の取得に失敗しました:', err);
+            document.getElementById('gsSummaryComments').innerHTML =
+                '<p style="color: red;">データの取得に失敗しました。</p>';
+        });
+})();
+</script>

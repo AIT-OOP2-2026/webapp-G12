@@ -8,5 +8,5 @@ blueprints = [
   student_bp,
   lecture_bp,
   review_bp,
-  grade_stats_bp
+  grade_stats_bp,
 ]

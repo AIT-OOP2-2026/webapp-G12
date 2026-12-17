@@ -58,8 +58,8 @@
         <tbody id="studentTableBody">
             {% for student in students %}
             <tr class="student-row" data-grade="{{ student.grade }}">
-                <td><a href="{{ url_for('student.edit_student', student_id=student.id) }}">編集</a></td>
-                <td>{{ student.id }}</td>
+                <td><a href="{{ url_for('student.edit_student', id=student.id) }}">編集</a></td>
+                <td>{{ student.number }}</td>
                 <td>{{ student.name }}</td>
                 <td>{{ student.grade }}年</td>
                 <td>{{ student.reviews | length }}件</td>
